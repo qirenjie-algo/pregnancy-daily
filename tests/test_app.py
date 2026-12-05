@@ -159,14 +159,18 @@ class TestContent(unittest.TestCase):
         from pregnancy.content import load_classroom
 
         lessons = load_classroom()
-        self.assertGreaterEqual(len(lessons), 15)
+        self.assertGreaterEqual(len(lessons), 18)
+        tags = set()
         for item in lessons:
             self.assertTrue(item.get("title"))
             self.assertTrue(item.get("hook"))
             self.assertTrue(item.get("sections"))
+            self.assertTrue(item.get("weeks") or item.get("range"))
+            tags.add(item.get("tag"))
             for sec in item["sections"]:
                 self.assertTrue(sec.get("h") and sec.get("p"))
-            self.assertIsInstance(item.get("weeks"), list)
+        self.assertIn("备孕须知", tags)
+        self.assertIn("孕期知识", tags)
 
     def test_tips_data(self):
         from pregnancy.content import load_tips
@@ -183,7 +187,7 @@ class TestContent(unittest.TestCase):
         self.assertTrue(card.safety.get("title"))
         self.assertEqual(len(card.hacks), 2)
         text = markdown(card)
-        self.assertIn("科普小课堂", text)
+        self.assertIn(card.lesson["tag"], text)
         self.assertIn("安全提醒", text)
         self.assertIn("今日小技巧", text)
 
@@ -195,7 +199,7 @@ class TestContent(unittest.TestCase):
         for chunk in chunks:
             self.assertLessEqual(len(chunk.encode("utf-8")), 3800)
         joined = "\n".join(chunks)
-        self.assertIn("科普小课堂", joined)
+        self.assertIn(card.lesson["tag"], joined)
         self.assertNotIn("![", joined)
 
     def test_pick_lesson_prefers_current_week(self):

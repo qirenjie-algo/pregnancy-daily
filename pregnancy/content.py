@@ -301,12 +301,22 @@ def checkup_status(g: Gestation, schedule: List[dict], week: int) -> List[Checku
     return result
 
 
+def _lesson_matches(item: dict, week: int) -> bool:
+    rng = item.get("range")
+    if rng:
+        return rng[0] <= week <= rng[1]
+    return week in item.get("weeks", [])
+
+
 def pick_lesson(g: Gestation, lessons: List[dict]) -> Dict:
-    """优先讲和本周相关的课（产检/阶段），否则在全部课程里轮换。"""
+    """优先讲和本周相关的课；如果本周有备孕课，优先备孕内容，孕期知识作补充。"""
     if not lessons:
         return {}
-    matched = [item for item in lessons if g.week in item.get("weeks", [])]
-    pool = matched or lessons
+    matched = [item for item in lessons if _lesson_matches(item, g.week)]
+    if not matched:
+        matched = lessons
+    primary = [item for item in matched if item.get("tag") == "备孕须知"]
+    pool = primary or matched
     return pool[g.today.toordinal() % len(pool)]
 
 
@@ -496,7 +506,7 @@ def markdown(card: DailyCard, url: str = "", config: Optional[dict] = None) -> s
         lines.append("- %s" % item)
     lines.append("")
     if card.lesson:
-        lines.append("### 科普小课堂 · %s" % card.lesson.get("title", ""))
+        lines.append("### %s · %s" % (card.lesson.get("tag", "科普"), card.lesson.get("title", "")))
         if card.lesson.get("hook"):
             lines.append("> %s" % card.lesson["hook"])
         for sec in card.lesson.get("sections", [])[:2]:

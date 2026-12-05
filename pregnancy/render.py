@@ -77,6 +77,7 @@ body{
 .dad p{font-size:15px}
 .quote{font-size:14px;color:#9a7b6c;font-style:italic;text-align:center;padding:4px 0}
 .lesson .hook{color:var(--muted);font-size:14px;margin:0 0 10px}
+.lesson .lesson-title{font-size:17px;font-weight:700;margin:2px 0 6px;line-height:1.5}
 .lesson .sec{font-size:14.5px;margin-bottom:10px;line-height:1.7}
 .lesson .sec b{color:#c9603f}
 .lesson .note{margin-top:12px}
@@ -287,9 +288,12 @@ def render_day(card: DailyCard, config: dict, share_url: str = "", pager: str = 
             else ""
         )
         lesson_html = (
-            '<div class="card lesson"><h2><span class="ico">📚</span>科普小课堂 · %s</h2>'
+            '<div class="card lesson"><h2><span class="ico">📚</span>科普小课堂'
+            '<span class="badge">%s</span></h2>'
+            '<div class="lesson-title">%s</div>'
             '<p class="hook">%s</p>%s%s</div>'
             % (
+                _esc(card.lesson.get("tag", "科普")),
                 _esc(card.lesson.get("title", "")),
                 _esc(card.lesson.get("hook", "")),
                 sections,
