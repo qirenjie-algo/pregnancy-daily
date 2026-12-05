@@ -1,13 +1,13 @@
 {
-  "name": "孕期日历 · 每日推送",
-  "short_name": "孕期日历",
-  "description": "按孕周每日推送孕期知识、饮食推荐与注意事项",
+  "name": "备孕日历 · 每日推送",
+  "short_name": "备孕日历",
+  "description": "每天推送备孕注意事项、检查清单、饮食与小技巧",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fdf6f1",
-  "theme_color": "#ffd8c2",
+  "background_color": "#f7faf4",
+  "theme_color": "#e4f2dc",
   "lang": "zh-CN",
   "icons": [
     {

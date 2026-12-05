@@ -86,14 +86,14 @@ def build_message(card: DailyCard, config: Dict, url: str = "") -> Message:
         markdown=markdown(card, url, config),
         text=plain_text(card, url),
         url=url,
-        week=card.g.week,
+        week=card.day.today.isoweekday(),
     )
 
 
 def _week_image(week: int) -> Optional[bytes]:
-    """取本周配图：优先把 WebP 首帧转成 PNG（720×405），否则退回缩略图。"""
-    webp = ASSET_DIR / ("week-%02d.webp" % week)
-    thumb = ASSET_DIR / ("week-%02d.png" % week)
+    """取当天配图：优先把 WebP 首帧转成 PNG（720×405），否则退回缩略图。"""
+    webp = ASSET_DIR / ("day-%d.webp" % week)
+    thumb = ASSET_DIR / ("day-%d.png" % week)
     try:
         from PIL import Image
 

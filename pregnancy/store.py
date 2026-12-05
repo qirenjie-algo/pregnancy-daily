@@ -13,15 +13,16 @@ CONFIG_PATH = ROOT / "config.json"
 LOG_PATH = ROOT / "data" / "push_log.jsonl"
 
 DEFAULT_CONFIG: Dict = {
-    "lmp": "2026-09-02",
-    "wife_name": "老婆",
-    "baby_nickname": "宝宝",
+    "start_date": "2026-12-06",
+    "last_period": "",
+    "cycle_length": 28,
     "push_time": "07:30",
     "timezone": "Asia/Shanghai",
     "port": 8787,
     "base_url": "",
     "height_cm": None,
     "pre_weight_kg": None,
+    "push_image": True,
     "channels": [],
 }
 

@@ -19,7 +19,6 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-from .content import load_weeks
 from .visuals import PALETTES, emoji_for
 
 CANVAS = (720, 405)
@@ -302,8 +301,9 @@ def render_city_frames(
     seed: int = 0,
     frames: int = FRAMES,
     hour: Optional[int] = None,
+    emoji: Optional[str] = None,
 ) -> List[Image.Image]:
-    """动物城风格：双层城市天际线，动物居民站在屋顶，右侧是「宝宝大小」徽章。"""
+    """动物城风格：双层城市天际线，动物居民站在屋顶，右侧是一枚小徽章。"""
     palette = CITY_PALETTES.get(trimester, CITY_PALETTES[1])
     width, height = CANVAS
     if hour is None:
@@ -314,7 +314,7 @@ def render_city_frames(
     near_buildings = _city_layout(width, seed + 1)
 
     mascot = MASCOTS[(week - 1) % len(MASCOTS)]
-    fruit = emoji_for(like)
+    fruit = emoji or emoji_for(like)
     fruit_glyph = _emoji_layer(fruit, 52) if fruit else None
 
     # 窗边与屋顶的动物居民
@@ -414,28 +414,17 @@ def save_thumb(frame: Image.Image, path: Path) -> None:
     frame.resize(THUMB, Image.LANCZOS).save(path, "PNG", optimize=True)
 
 
-def generate_all(
-    out_dir: Path,
-    force: bool = False,
-    weeks: Optional[Dict[int, dict]] = None,
-    style: str = "city",
-) -> Dict[str, int]:
-    weeks = weeks or load_weeks()
+def generate_days(out_dir: Path, force: bool = False) -> Dict[str, int]:
+    """生成 7 张按星期轮换的备孕主题动图（徽章用 🌱）。"""
     out_dir = Path(out_dir)
     stats = {"made": 0, "skipped": 0}
-    for week in range(1, 43):
-        entry = weeks.get(week) or {}
-        like = (entry.get("size") or {}).get("like", "")
-        trimester = 1 if week <= 13 else (2 if week <= 27 else 3)
-        webp_path = out_dir / ("week-%02d.webp" % week)
-        thumb_path = out_dir / ("week-%02d.png" % week)
+    for index in range(1, 8):
+        webp_path = out_dir / ("day-%d.webp" % index)
+        thumb_path = out_dir / ("day-%d.png" % index)
         if not force and webp_path.exists() and thumb_path.exists():
             stats["skipped"] += 1
             continue
-        if style == "fruit":
-            frames = render_frames(like, trimester, seed=week * 31)
-        else:
-            frames = render_city_frames(week, like, trimester, seed=week * 31)
+        frames = render_city_frames(index, "", 2, seed=index * 37, emoji="🌱")
         save_webp(frames, webp_path)
         save_thumb(frames[0], thumb_path)
         stats["made"] += 1
@@ -443,13 +432,12 @@ def generate_all(
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="生成孕期动态图素材")
+    parser = argparse.ArgumentParser(description="生成备孕日历动态图素材")
     parser.add_argument("--out", default="web/assets")
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("--style", choices=("city", "fruit"), default="city", help="city=动物城风格，fruit=水果隐喻")
     args = parser.parse_args(argv)
-    stats = generate_all(Path(args.out), force=args.force, style=args.style)
-    print("生成完成（%s）：新增 %d 周，跳过 %d 周 -> %s" % (args.style, stats["made"], stats["skipped"], args.out))
+    stats = generate_days(Path(args.out), force=args.force)
+    print("生成完成：新增 %d 张，跳过 %d 张 -> %s" % (stats["made"], stats["skipped"], args.out))
     return 0
 
 
